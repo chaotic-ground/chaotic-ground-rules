@@ -19,13 +19,26 @@ jobs:
   apply:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - run: pip install pyyaml
-      - run: python3 chaotic.py
+      - uses: actions/checkout@v5
+      - name: Check CHAOTIC_TOKEN
+        id: token
+        env:
+          CHAOTIC_TOKEN: ${{ secrets.CHAOTIC_TOKEN }}
+        run: |
+          if [ -z "$CHAOTIC_TOKEN" ]; then
+            echo "::warning::CHAOTIC_TOKEN 시크릿이 없어 건너뜁니다. README의 8. 자동화를 보세요."
+          else
+            echo "ok=1" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.token.outputs.ok
+        run: pip install pyyaml
+      - if: steps.token.outputs.ok
+        run: python3 chaotic.py
         env:
           CHAOTIC_TOKEN: ${{ secrets.CHAOTIC_TOKEN }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
       - name: Commit champions.json
+        if: steps.token.outputs.ok
         run: |
           git add champions.json
           git diff --cached --quiet && exit 0
