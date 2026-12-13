@@ -56,4 +56,4 @@ N과 K의 기본값은 [`chaotic.yaml`](chaotic.yaml)의 `defaults`에 있습니
 
 ## 8. 자동화
 
-[`.github/workflows/chaotic.yml`](.github/workflows/chaotic.yml)이 매일 [`chaotic.py`](chaotic.py)를 돌려 위 규칙을 적용합니다. 조직 저장소에 푸시하고 권한을 바꿔야 하므로 조직 소유자가 만든 토큰을 `CHAOTIC_TOKEN` 시크릿에 넣어야 동작합니다. Actions 탭에서 수동으로 돌리면 기본값은 바꾸지 않고 할 일만 출력하는 시험 실행입니다.
+[`.github/workflows/chaotic.yml`](.github/workflows/chaotic.yml)이 매일 [`chaotic.py`](chaotic.py)를 돌려 위 규칙을 적용합니다. 조직 저장소에 푸시하고 권한을 바꿔야 하므로 조직에 설치한 GitHub App의 `CHAOTIC_APP_ID`와 `CHAOTIC_APP_PRIVATE_KEY` 시크릿, 또는 조직 소유자가 만든 토큰을 담은 `CHAOTIC_TOKEN` 시크릿이 있어야 동작합니다. App은 Administration, Contents, Workflows 권한을 Read and write로 주고 모든 저장소에 설치합니다. Actions 탭에서 수동으로 돌리면 기본값은 바꾸지 않고 할 일만 출력하는 시험 실행입니다.
