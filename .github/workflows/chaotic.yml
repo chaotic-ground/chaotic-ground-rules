@@ -42,6 +42,10 @@ jobs:
           app-id: ${{ secrets.CHAOTIC_APP_ID }}
           private-key: ${{ secrets.CHAOTIC_APP_PRIVATE_KEY }}
           owner: chaotic-ground
+          # chaotic.py에 필요한 만큼만 요청합니다.
+          permission-administration: write  # 협업자 권한, 저장소 설명
+          permission-contents: write        # 기본 브랜치를 챔피언에 맞춤
+          permission-workflows: write       # 챔피언 이력에 워크플로 파일이 있을 때
       - if: steps.token.outputs.ok
         run: pip install pyyaml
       - if: steps.token.outputs.ok
