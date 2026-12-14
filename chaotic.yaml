@@ -7,6 +7,10 @@ defaults:
   # 메인테이너가 되는 데 필요한 최소 커밋 수 K
   min_commits: 3
 
+# 메인테이너 집계에서 빼는 계정입니다. 사람이 아니라 초대를 받을 수 없는 계정을 적습니다.
+ignored_accounts:
+  - claude
+
 # 저장소 이름(chaotic-ground/<이름>)을 키로 기본값을 덮어씁니다.
 # 예:
 #   wikven:
