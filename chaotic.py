@@ -214,6 +214,9 @@ def main():
         since = parse_period(settings.get("active_within", "3 months"))
         min_commits = int(settings.get("min_commits", 3))
         print(f"{org_repo['full_name']} (N={settings.get('active_within')}, K={min_commits})")
+        if settings.get("paused"):
+            print("  paused: 건너뜁니다.")
+            continue
 
         cands = candidates(fork_network(org_repo), since)
         previous = state.get(name)
