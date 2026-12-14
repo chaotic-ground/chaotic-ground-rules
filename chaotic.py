@@ -239,7 +239,10 @@ def main():
             sync_branch(org_repo, champion)
             # 자기 자신이 챔피언이면 원래 설명을 지우지 않습니다. champions.json에는 남습니다.
             update_description(org_repo, champion, elected_at)
-        apply_maintainers(org_repo, maintainers(champion, since, min_commits))
+        # 5. 메인테이너는 org 저장소 자신이 챔피언일 때만 뽑습니다.
+        # 외부 챔피언의 커미터에게는 초대하지 않고, 기존 Maintain은 Write로 내려갑니다.
+        people = maintainers(champion, since, min_commits) if champion["id"] == org_repo["id"] else set()
+        apply_maintainers(org_repo, people)
 
     if not DRY_RUN:
         with open(STATE_PATH, "w") as f:

@@ -12,7 +12,4 @@ defaults:
 #   wikven:
 #     active_within: 1 month
 # paused: true를 적으면 그 저장소는 건드리지 않습니다.
-overrides:
-  # 규칙을 어떻게 적용할지 정할 때까지 잠시 멈춥니다.
-  pagefind:
-    paused: true
+overrides: {}
