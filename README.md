@@ -31,7 +31,7 @@ chaotic-ground 조직의 모든 저장소가 관리 대상입니다. 저장소�
 
 ## 4. org 저장소
 
-org 저장소의 기본 브랜치는 챔피언의 기본 브랜치를 따라갑니다. 기본 브랜치를 그대로 따라가므로 README 대신 org 저장소 설명(description)과 이 저장소의 [`champions.json`](champions.json)에 현재 챔피언과 선출 시각을 적습니다.
+org 저장소의 기본 브랜치는 챔피언의 기본 브랜치를 따라갑니다. 기본 브랜치를 그대로 따라가므로 README 대신 이 저장소의 [`champions.json`](champions.json)에 현재 챔피언과 선출 시각을 적습니다. 챔피언이 org 저장소 자신이 아니면 org 저장소 설명(description)에도 적습니다.
 
 org 저장소도 포크 네트워크 안의 저장소이므로, 메인테이너들이 org 저장소에서 직접 작업하면 org 저장소 자신이 챔피언이 됩니다.
 

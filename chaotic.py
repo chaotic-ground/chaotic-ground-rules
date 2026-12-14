@@ -169,9 +169,11 @@ def apply_maintainers(org_repo, people):
     """Maintain을 주고, 더 이상 해당하지 않는 Maintain은 Write로 내립니다."""
     name = org_repo["full_name"]
     current = {c["login"]: c["role_name"] for c in get_all(f"/repos/{name}/collaborators", affiliation="direct")}
+    # 조직 소유자처럼 조직을 통해 이미 Maintain 이상인 사람에게는 초대를 보내지 않습니다.
+    effective = {c["login"]: c["role_name"] for c in get_all(f"/repos/{name}/collaborators", affiliation="all")}
     pending = {i["invitee"]["login"] for i in get_all(f"/repos/{name}/invitations") if i.get("invitee")}
     for login in sorted(people):
-        if current.get(login) in ("maintain", "admin") or login in pending:
+        if effective.get(login) in ("maintain", "admin") or login in pending:
             continue
         print(f"  maintain: {login}")
         if not DRY_RUN:
@@ -232,7 +234,8 @@ def main():
 
         if champion["id"] != org_repo["id"]:
             sync_branch(org_repo, champion)
-        update_description(org_repo, champion, elected_at)
+            # 자기 자신이 챔피언이면 원래 설명을 지우지 않습니다. champions.json에는 남습니다.
+            update_description(org_repo, champion, elected_at)
         apply_maintainers(org_repo, maintainers(champion, since, min_commits))
 
     if not DRY_RUN:
