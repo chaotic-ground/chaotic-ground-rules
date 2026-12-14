@@ -125,13 +125,13 @@ def is_bot(user):
     return user.get("type") == "Bot" or user["login"].endswith("[bot]")
 
 
-def maintainers(champion, since, min_commits, ignored=()):
+def maintainers(champion, since, min_commits):
     """5. 메인테이너: 최근 N 동안 커밋 K개 이상인 사람과 개인 계정 소유자."""
     counts = {}
     for c in get_all(f"/repos/{champion['full_name']}/commits",
                      sha=champion["default_branch"], since=since.isoformat()):
         author = c.get("author")
-        if author and not is_bot(author) and author["login"] not in ignored:
+        if author and not is_bot(author):
             counts[author["login"]] = counts.get(author["login"], 0) + 1
     people = {login for login, n in counts.items() if n >= min_commits}
     if champion["owner"]["type"] == "User":
@@ -198,7 +198,6 @@ def main():
         config = yaml.safe_load(f) or {}
     defaults = config.get("defaults") or {}
     overrides = config.get("overrides") or {}
-    ignored = set(config.get("ignored_accounts") or [])
     try:
         with open(STATE_PATH) as f:
             state = json.load(f)
@@ -240,7 +239,7 @@ def main():
             sync_branch(org_repo, champion)
             # 자기 자신이 챔피언이면 원래 설명을 지우지 않습니다. champions.json에는 남습니다.
             update_description(org_repo, champion, elected_at)
-        apply_maintainers(org_repo, maintainers(champion, since, min_commits, ignored))
+        apply_maintainers(org_repo, maintainers(champion, since, min_commits))
 
     if not DRY_RUN:
         with open(STATE_PATH, "w") as f:
