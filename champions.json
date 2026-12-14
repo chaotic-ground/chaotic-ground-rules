@@ -1,1 +1,62 @@
-{}
+{
+  "SifterSearch": {
+    "champion": "chaotic-ground/SifterSearch",
+    "elected_at": "2026-12-14T19:34:58+00:00",
+    "id": 1273610955
+  },
+  "chaotic-ground-rules": {
+    "champion": "chaotic-ground/chaotic-ground-rules",
+    "elected_at": "2026-12-14T19:34:58+00:00",
+    "id": 1410992720
+  },
+  "claude-zellij": {
+    "champion": "chaotic-ground/claude-zellij",
+    "elected_at": "2026-12-14T19:34:58+00:00",
+    "id": 1402511650
+  },
+  "kakaotalk-on-wine": {
+    "champion": "chaotic-ground/kakaotalk-on-wine",
+    "elected_at": "2026-12-14T19:34:58+00:00",
+    "id": 1381157482
+  },
+  "mago-mediawiki-style": {
+    "champion": "chaotic-ground/mago-mediawiki-style",
+    "elected_at": "2026-12-14T19:34:58+00:00",
+    "id": 1258398671
+  },
+  "olbaro": {
+    "champion": "chaotic-ground/olbaro",
+    "elected_at": "2026-12-14T19:34:58+00:00",
+    "id": 1405982353
+  },
+  "pagefind": {
+    "champion": "Pagefind/pagefind",
+    "elected_at": "2026-12-14T19:34:58+00:00",
+    "id": 488052542
+  },
+  "repo-settings-as-code": {
+    "champion": "chaotic-ground/repo-settings-as-code",
+    "elected_at": "2026-12-14T19:34:58+00:00",
+    "id": 1169777794
+  },
+  "setup-mago": {
+    "champion": "chaotic-ground/setup-mago",
+    "elected_at": "2026-12-14T19:34:58+00:00",
+    "id": 1334751209
+  },
+  "subee": {
+    "champion": "chaotic-ground/subee",
+    "elected_at": "2026-12-14T19:34:58+00:00",
+    "id": 1178865505
+  },
+  "teogeul": {
+    "champion": "chaotic-ground/teogeul",
+    "elected_at": "2026-12-14T19:34:58+00:00",
+    "id": 1121706925
+  },
+  "wikven": {
+    "champion": "chaotic-ground/wikven",
+    "elected_at": "2026-12-14T19:34:58+00:00",
+    "id": 436976489
+  }
+}
