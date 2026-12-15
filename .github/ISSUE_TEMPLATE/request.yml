@@ -1,0 +1,17 @@
+name: 저장소 추가 요청
+description: 포크 네트워크의 저장소 하나를 chaotic-ground 조직에 포크합니다.
+title: "저장소 추가 요청"
+labels: [request]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        이슈를 열면 워크플로가 바로 조직에 포크하고 결과를 댓글로 남깁니다. 사람이 검토하지 않습니다. 조건은 [README의 9. 저장소 추가](https://github.com/chaotic-ground/chaotic-ground-rules#9-저장소-추가)를 보세요.
+  - type: input
+    id: repo
+    attributes:
+      label: 저장소
+      description: 공개 저장소의 주소나 owner/name. 같은 포크 네트워크라면 원본이든 포크든 상관없습니다.
+      placeholder: https://github.com/owner/name
+    validations:
+      required: true

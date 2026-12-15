@@ -56,3 +56,13 @@ N과 K의 기본값은 [`chaotic.yaml`](chaotic.yaml)의 `defaults`에 있습니
 ## 8. 자동화
 
 [`.github/workflows/chaotic.yml`](.github/workflows/chaotic.yml)이 매일 [`chaotic.py`](chaotic.py)를 돌려 위 규칙을 적용합니다. 조직 저장소에 푸시하고 권한을 바꿔야 하므로 조직에 설치한 GitHub App의 `CHAOTIC_APP_ID`와 `CHAOTIC_APP_PRIVATE_KEY` 시크릿, 또는 조직 소유자가 만든 토큰을 담은 `CHAOTIC_TOKEN` 시크릿이 있어야 동작합니다. App은 Administration, Contents, Workflows 권한을 Read and write로 주고 모든 저장소에 설치합니다. Actions 탭에서 수동으로 돌리면 기본값은 바꾸지 않고 할 일만 출력하는 시험 실행입니다.
+
+## 9. 저장소 추가
+
+누구나 [저장소 추가 요청](../../issues/new?template=request.yml) 이슈로 공개 저장소 하나를 내면 [`.github/workflows/request.yml`](.github/workflows/request.yml)이 [`request.py`](request.py)로 그 저장소를 조직에 포크하고 이슈를 닫습니다. 사람이 검토하지 않습니다. 다음 경우에는 포크하지 않고 이유를 댓글로 남긴 뒤 이슈를 닫습니다.
+
+- 저장소를 찾을 수 없거나 비공개입니다.
+- 같은 포크 네트워크의 저장소가 이미 조직에 있습니다.
+- 이름이 같은 저장소가 이미 조직에 있습니다.
+
+포크한 뒤 바로 8번 자동화를 돌려 챔피언을 뽑습니다. 낸 저장소가 원본이든 포크든 같은 포크 네트워크이므로 결과는 같습니다. 저장소 소유권 이전은 받지 않습니다.

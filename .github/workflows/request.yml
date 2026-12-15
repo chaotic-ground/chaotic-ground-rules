@@ -1,0 +1,53 @@
+name: request
+
+on:
+  issues:
+    types: [opened]
+
+concurrency: request
+
+permissions:
+  actions: write  # 포크 뒤 chaotic 워크플로 실행
+  issues: write   # 결과 댓글, 이슈 닫기
+
+jobs:
+  fork:
+    if: contains(github.event.issue.labels.*.name, 'request')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Create GitHub App token
+        id: app
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.CHAOTIC_APP_ID }}
+          private-key: ${{ secrets.CHAOTIC_APP_PRIVATE_KEY }}
+          owner: chaotic-ground
+          # request.py에 필요한 만큼만 요청합니다.
+          permission-administration: write  # 조직에 포크 생성
+          permission-contents: read
+      - run: pip install pyyaml
+      - id: request
+        run: python3 request.py
+        env:
+          CHAOTIC_TOKEN: ${{ steps.app.outputs.token }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+      - name: Report
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+          RESULT: ${{ steps.request.outputs.result }}
+          MESSAGE: ${{ steps.request.outputs.message }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$MESSAGE" ]; then
+            MESSAGE="처리하지 못했습니다. 로그: $RUN_URL"
+          fi
+          gh issue comment "$ISSUE" -R "$GITHUB_REPOSITORY" --body "$MESSAGE"
+          if [ "$RESULT" = forked ]; then
+            gh issue close "$ISSUE" -R "$GITHUB_REPOSITORY" --reason completed
+            gh workflow run chaotic.yml -R "$GITHUB_REPOSITORY" -f dry_run=false
+          elif [ "$RESULT" = rejected ]; then
+            gh issue close "$ISSUE" -R "$GITHUB_REPOSITORY" --reason "not planned"
+          fi
