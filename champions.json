@@ -1,4 +1,9 @@
 {
+  ".github": {
+    "champion": "chaotic-ground/.github",
+    "elected_at": "2026-12-15T23:24:07+00:00",
+    "id": 1408855262
+  },
   "SifterSearch": {
     "champion": "chaotic-ground/SifterSearch",
     "elected_at": "2026-12-14T19:34:58+00:00",
@@ -23,6 +28,11 @@
     "champion": "chaotic-ground/mago-mediawiki-style",
     "elected_at": "2026-12-14T19:34:58+00:00",
     "id": 1258398671
+  },
+  "no-long-comments": {
+    "champion": "chaotic-ground/no-long-comments",
+    "elected_at": "2026-12-15T23:24:07+00:00",
+    "id": 1497030207
   },
   "olbaro": {
     "champion": "chaotic-ground/olbaro",
