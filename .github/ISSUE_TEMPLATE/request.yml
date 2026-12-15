@@ -1,17 +1,17 @@
-name: 저장소 추가 요청
-description: 포크 네트워크의 저장소 하나를 chaotic-ground 조직에 포크합니다.
-title: "저장소 추가 요청"
+name: Repository request
+description: Fork a repository from its fork network into the chaotic-ground organization.
+title: "Repository request"
 labels: [request]
 body:
   - type: markdown
     attributes:
       value: |
-        이슈를 열면 워크플로가 바로 조직에 포크하고 결과를 댓글로 남깁니다. 사람이 검토하지 않습니다. 조건은 [README의 9. 저장소 추가](https://github.com/chaotic-ground/chaotic-ground-rules#9-저장소-추가)를 보세요.
+        Opening this issue makes a workflow fork the repository into the organization right away and comment with the result. No person reviews it. See [9. Adding a repository](https://github.com/chaotic-ground/chaotic-ground-rules#9-adding-a-repository) in the README for the conditions.
   - type: input
     id: repo
     attributes:
-      label: 저장소
-      description: 공개 저장소의 주소나 owner/name. 같은 포크 네트워크라면 원본이든 포크든 상관없습니다.
+      label: Repository
+      description: URL or owner/name of a public repository. Within one fork network, the original and any fork are equally fine.
       placeholder: https://github.com/owner/name
     validations:
       required: true

@@ -7,8 +7,8 @@ on:
 concurrency: request
 
 permissions:
-  actions: write  # 포크 뒤 chaotic 워크플로 실행
-  issues: write   # 결과 댓글, 이슈 닫기
+  actions: write  # run the chaotic workflow after forking
+  issues: write   # comment with the result, close the issue
 
 jobs:
   fork:
@@ -23,8 +23,8 @@ jobs:
           app-id: ${{ secrets.CHAOTIC_APP_ID }}
           private-key: ${{ secrets.CHAOTIC_APP_PRIVATE_KEY }}
           owner: chaotic-ground
-          # request.py에 필요한 만큼만 요청합니다.
-          permission-administration: write  # 조직에 포크 생성
+          # Request only what request.py needs.
+          permission-administration: write  # create forks in the org
           permission-contents: read
       - run: pip install pyyaml
       - id: request
@@ -42,7 +42,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           if [ -z "$MESSAGE" ]; then
-            MESSAGE="처리하지 못했습니다. 로그: $RUN_URL"
+            MESSAGE="Could not process this request. Log: $RUN_URL"
           fi
           gh issue comment "$ISSUE" -R "$GITHUB_REPOSITORY" --body "$MESSAGE"
           if [ "$RESULT" = forked ]; then

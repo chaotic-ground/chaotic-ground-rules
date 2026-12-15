@@ -1,68 +1,68 @@
 # chaotic-ground-rules
 
-chaotic-ground가 포크 네트워크에서 챔피언과 메인테이너를 기계적으로 정하는 규칙입니다. 사람이 판단하지 않으므로 언제 무엇이 바뀔지 모릅니다. 본인 책임하에 쓰세요.
+These are the rules chaotic-ground uses to pick a champion and maintainers from a fork network mechanically. No person makes the call, so anything can change at any time. Use at your own risk.
 
-chaotic-ground 조직의 모든 저장소가 관리 대상입니다. 저장소별 설정은 [`chaotic.yaml`](chaotic.yaml)에서 덮어쓸 수 있습니다.
+Every repository in the chaotic-ground organization is managed. Per-repository settings can be overridden in [`chaotic.yaml`](chaotic.yaml).
 
-## 용어
+## Terms
 
-- **포크 네트워크**: GitHub에서 하나의 원본과 그 포크, 포크의 포크를 모두 합친 저장소 묶음입니다. 원본도 네트워크 안의 저장소 하나로 취급하며 특별 대우하지 않습니다.
-- **챔피언**: 포크 네트워크에서 지금 가장 믿고 따를 만하다고 규칙이 고른 저장소입니다.
-- **org 저장소**: chaotic-ground 조직의 저장소입니다. org 저장소 하나가 프로젝트 하나이며, 그 저장소가 속한 포크 네트워크에서 챔피언을 뽑습니다.
-- **N**: 활동 기간입니다. 기본값은 3개월입니다.
-- **K**: 메인테이너가 되는 데 필요한 최소 커밋 수입니다. 기본값은 3입니다.
+- **Fork network**: the set of repositories GitHub links together: one original repository, its forks, and their forks. The original is treated as just another repository in the network, with no special standing.
+- **Champion**: the repository in a fork network that the rules currently pick as the one to trust and follow.
+- **Org repository**: a repository in the chaotic-ground organization. Each org repository is one project, and the champion is picked from the fork network it belongs to.
+- **N**: the activity window. Defaults to 3 months.
+- **K**: the minimum number of commits needed to become a maintainer. Defaults to 3.
 
-## 1. 후보
+## 1. Candidates
 
-포크 네트워크 안의 저장소 가운데 다음을 모두 만족하는 저장소가 후보입니다.
+A repository in the fork network is a candidate if all of the following hold:
 
-- archived 상태가 아닙니다.
-- 기본 브랜치에 최근 N 안의 커밋이 있습니다.
+- It is not archived.
+- Its default branch has a commit within the last N.
 
-라이선스가 원본과 달라도 후보가 될 수 있습니다.
+A repository can be a candidate even if its license differs from the original's.
 
-## 2. 선출
+## 2. Election
 
-후보 가운데 별이 가장 많은 저장소가 챔피언입니다. 별 수가 같으면 기본 브랜치의 마지막 커밋이 더 최근인 저장소가 챔피언입니다.
+The candidate with the most stars is the champion. On a tie, the one whose default branch has the more recent last commit wins.
 
-## 3. 교체
+## 3. Replacement
 
-현재 챔피언이 후보 자격을 잃으면, 즉 archived되거나 기본 브랜치에 N 동안 커밋이 없으면 2번에 따라 다시 뽑습니다. 자격을 유지하는 동안에는 별 순위가 바뀌어도 교체하지 않습니다. 후보가 하나도 없으면 챔피언, 기본 브랜치, 메인테이너 권한을 모두 그대로 두고, 후보가 생길 때 다시 뽑습니다.
+When the current champion stops being a candidate, that is, when it is archived or its default branch has had no commits for N, a new champion is elected under rule 2. As long as it stays a candidate it is not replaced, even if the star ranking changes. If there are no candidates at all, the champion, the default branch and maintainer permissions are all left as they are, and a new election runs once a candidate appears.
 
-## 4. org 저장소
+## 4. Org repository
 
-org 저장소의 기본 브랜치는 챔피언의 기본 브랜치를 따라갑니다. 기본 브랜치를 그대로 따라가므로 README 대신 이 저장소의 [`champions.json`](champions.json)에 현재 챔피언과 선출 시각을 적습니다. 챔피언이 org 저장소 자신이 아니면 org 저장소 설명(description)에도 적습니다.
+The org repository's default branch follows the champion's default branch. Because the default branch is mirrored as is, the current champion and the time it was elected are recorded in this repository's [`champions.json`](champions.json) instead of the README. When the champion is not the org repository itself, it is also written in the org repository's description.
 
-org 저장소도 포크 네트워크 안의 저장소이므로, 메인테이너들이 org 저장소에서 직접 작업하면 org 저장소 자신이 챔피언이 됩니다.
+The org repository is itself part of the fork network, so if maintainers work directly in the org repository, it becomes the champion.
 
-## 5. 메인테이너
+## 5. Maintainers
 
-org 저장소 자신이 챔피언일 때, 다음에 해당하는 사람 전원이 org 저장소의 Maintain 권한을 받습니다. 다른 저장소가 챔피언이면 그 저장소의 커미터에게 초대를 보내지 않으며, org 저장소에는 메인테이너가 없습니다.
+While the org repository itself is the champion, everyone who meets the following gets the Maintain role on the org repository. When another repository is the champion, its committers are not invited and the org repository has no maintainers.
 
-- org 저장소 기본 브랜치에 최근 N 동안 커밋을 K개 이상 한 사람
+- People with K or more commits on the org repository's default branch within the last N
 
-커밋은 GitHub 계정과 연결된 것만 셉니다.
+Only commits linked to a GitHub account count.
 
-이 규칙은 검사할 때마다 다시 적용합니다. 더 이상 해당하지 않는 메인테이너는 Write 권한으로 내려갑니다. 7일 안에 초대를 수락하지 않으면 그 초대는 만료되고, 다음 검사 때 다시 판단합니다.
+This rule is re-applied on every check. Maintainers who no longer qualify are lowered to Write. An invitation not accepted within 7 days expires and is reconsidered on the next check.
 
-## 6. 설정
+## 6. Settings
 
-N과 K의 기본값은 [`chaotic.yaml`](chaotic.yaml)의 `defaults`에 있습니다. 저장소마다 다르게 하려면 `overrides`에 저장소 이름으로 적습니다. 목록에 없는 저장소도 모두 기본값으로 관리됩니다.
+The defaults for N and K are under `defaults` in [`chaotic.yaml`](chaotic.yaml). To change them for one repository, add it under `overrides` by name. Repositories not listed there are still managed with the defaults.
 
-## 7. 이 저장소
+## 7. This repository
 
-이 저장소도 조직의 저장소이므로 관리 대상이며, 5번 메인테이너 규칙이 똑같이 적용됩니다. 이 저장소에서 활발히 커밋하는 사람이 메인테이너가 되고, 이 규칙을 고칠 수 있습니다.
+This repository is also in the organization, so it is managed too, and rule 5 applies to it the same way. People who actively commit here become maintainers and can change these rules.
 
-## 8. 자동화
+## 8. Automation
 
-[`.github/workflows/chaotic.yml`](.github/workflows/chaotic.yml)이 매일 [`chaotic.py`](chaotic.py)를 돌려 위 규칙을 적용합니다. 조직 저장소에 푸시하고 권한을 바꿔야 하므로 조직에 설치한 GitHub App의 `CHAOTIC_APP_ID`와 `CHAOTIC_APP_PRIVATE_KEY` 시크릿, 또는 조직 소유자가 만든 토큰을 담은 `CHAOTIC_TOKEN` 시크릿이 있어야 동작합니다. App은 Administration, Contents, Workflows 권한을 Read and write로 주고 모든 저장소에 설치합니다. Actions 탭에서 수동으로 돌리면 기본값은 바꾸지 않고 할 일만 출력하는 시험 실행입니다.
+[`.github/workflows/chaotic.yml`](.github/workflows/chaotic.yml) runs [`chaotic.py`](chaotic.py) daily to apply the rules above. It pushes to and changes permissions on org repositories, so it needs either the `CHAOTIC_APP_ID` and `CHAOTIC_APP_PRIVATE_KEY` secrets of a GitHub App installed on the organization, or a `CHAOTIC_TOKEN` secret holding a token created by an organization owner. Give the App Read and write access to Administration, Contents and Workflows, and install it on all repositories. A manual run from the Actions tab is a dry run by default: it only prints what it would do.
 
-## 9. 저장소 추가
+## 9. Adding a repository
 
-누구나 [저장소 추가 요청](../../issues/new?template=request.yml) 이슈로 공개 저장소 하나를 내면 [`.github/workflows/request.yml`](.github/workflows/request.yml)이 [`request.py`](request.py)로 그 저장소를 조직에 포크하고 이슈를 닫습니다. 사람이 검토하지 않습니다. 다음 경우에는 포크하지 않고 이유를 댓글로 남긴 뒤 이슈를 닫습니다.
+Anyone can open a [repository request](../../issues/new?template=request.yml) issue naming one public repository. [`.github/workflows/request.yml`](.github/workflows/request.yml) then runs [`request.py`](request.py) to fork that repository into the organization and closes the issue. No person reviews it. In the following cases it does not fork, and closes the issue with a comment giving the reason:
 
-- 저장소를 찾을 수 없거나 비공개입니다.
-- 같은 포크 네트워크의 저장소가 이미 조직에 있습니다.
-- 이름이 같은 저장소가 이미 조직에 있습니다.
+- The repository can't be found or is private.
+- A repository from the same fork network is already in the organization.
+- A repository with the same name is already in the organization.
 
-포크한 뒤 바로 8번 자동화를 돌려 챔피언을 뽑습니다. 낸 저장소가 원본이든 포크든 같은 포크 네트워크이므로 결과는 같습니다. 저장소 소유권 이전은 받지 않습니다.
+Right after forking, it runs the automation in rule 8 to elect a champion. Whether you submit the original or a fork, it is the same fork network, so the result is the same. Repository ownership transfers are not accepted.

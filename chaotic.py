@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""README.md의 규칙을 chaotic-ground 조직의 모든 저장소에 적용합니다.
+"""Apply the rules in README.md to every repository in the chaotic-ground organization.
 
-환경 변수:
-  CHAOTIC_TOKEN  조직 저장소에 푸시하고 협업자 권한을 바꿀 수 있는 토큰
-  DRY_RUN        1이면 아무것도 바꾸지 않고 할 일만 출력합니다
+Environment variables:
+  CHAOTIC_TOKEN  token that can push to org repositories and change collaborator roles
+  DRY_RUN        if 1, print what would be done without changing anything
 """
 
 import base64
@@ -66,10 +66,10 @@ def get_all(path, **params):
 
 
 def parse_period(text):
-    """"3 months", "2 weeks", "10 days" 같은 기간을 받아 그만큼 이전 시각을 돌려줍니다."""
+    """Take a period such as "3 months", "2 weeks" or "10 days" and return the time that long ago."""
     m = re.fullmatch(r"\s*(\d+)\s*(day|week|month|year)s?\s*", str(text))
     if not m:
-        sys.exit(f"알 수 없는 기간: {text!r}")
+        sys.exit(f"Unknown period: {text!r}")
     n, unit = int(m.group(1)), m.group(2)
     if unit == "day":
         return NOW - dt.timedelta(days=n)
@@ -86,7 +86,7 @@ def parse_time(s):
 
 
 def fork_network(repo):
-    """원본과 모든 포크, 포크의 포크를 돌려줍니다."""
+    """Return the original repository, all its forks, and their forks."""
     root = repo["source"]["full_name"] if repo.get("fork") else repo["full_name"]
     queue, seen = [get(f"/repos/{root}")], {}
     while queue:
@@ -107,12 +107,12 @@ def last_commit_time(r):
 
 
 def candidates(network, since):
-    """1. 후보: archived가 아니고 기본 브랜치에 최근 N 안의 커밋이 있는 저장소."""
+    """1. Candidates: not archived, with a commit on the default branch within N."""
     result = []
     for r in network:
         if r.get("archived"):
             continue
-        # 푸시가 N보다 오래됐으면 커밋도 N보다 오래됐으므로 API 호출을 아낍니다.
+        # If the last push is older than N, so are the commits: skip the API call.
         if r.get("pushed_at") and parse_time(r["pushed_at"]) < since:
             continue
         t = last_commit_time(r)
@@ -126,7 +126,7 @@ def is_bot(user):
 
 
 def maintainers(champion, since, min_commits):
-    """5. 메인테이너: 최근 N 동안 커밋 K개 이상인 사람과 개인 계정 소유자."""
+    """5. Maintainers: people with K or more commits within N, plus the owner if a personal account."""
     counts = {}
     for c in get_all(f"/repos/{champion['full_name']}/commits",
                      sha=champion["default_branch"], since=since.isoformat()):
@@ -140,7 +140,7 @@ def maintainers(champion, since, min_commits):
 
 
 def sync_branch(org_repo, champion):
-    """4. org 저장소의 기본 브랜치를 챔피언의 기본 브랜치에 맞춥니다."""
+    """4. Sync the org repository's default branch to the champion's default branch."""
     src = get(f"/repos/{champion['full_name']}/branches/{champion['default_branch']}")
     dst = get(f"/repos/{org_repo['full_name']}/branches/{org_repo['default_branch']}")
     if dst and src["commit"]["sha"] == dst["commit"]["sha"]:
@@ -153,7 +153,7 @@ def sync_branch(org_repo, champion):
     with tempfile.TemporaryDirectory() as d:
         subprocess.run(["git", "init", "-q", "--bare", d], check=True)
         if dst:
-            # 공통 이력을 먼저 받아 두면 챔피언에서는 차이만 받습니다.
+            # Fetch the shared history first so only the difference comes from the champion.
             subprocess.run(git + ["-C", d, "fetch", "-q", "--no-tags",
                                   f"https://github.com/{org_repo['full_name']}.git",
                                   f"refs/heads/{org_repo['default_branch']}:refs/heads/old"], check=True)
@@ -166,10 +166,10 @@ def sync_branch(org_repo, champion):
 
 
 def apply_maintainers(org_repo, people):
-    """Maintain을 주고, 더 이상 해당하지 않는 Maintain은 Write로 내립니다."""
+    """Grant Maintain, and lower Maintain to Write for those who no longer qualify."""
     name = org_repo["full_name"]
     current = {c["login"]: c["role_name"] for c in get_all(f"/repos/{name}/collaborators", affiliation="direct")}
-    # 조직 소유자처럼 조직을 통해 이미 Maintain 이상인 사람에게는 초대를 보내지 않습니다.
+    # Don't invite people who already have Maintain or higher through the org, like org owners.
     effective = {c["login"]: c["role_name"] for c in get_all(f"/repos/{name}/collaborators", affiliation="all")}
     pending = {i["invitee"]["login"] for i in get_all(f"/repos/{name}/invitations") if i.get("invitee")}
     for login in sorted(people):
@@ -186,7 +186,7 @@ def apply_maintainers(org_repo, people):
 
 
 def update_description(org_repo, champion, elected_at):
-    text = f"챔피언: {champion['full_name']} (선출 {elected_at[:10]})"
+    text = f"Champion: {champion['full_name']} (elected {elected_at[:10]})"
     if org_repo.get("description") != text:
         print(f"  description: {text}")
         if not DRY_RUN:
@@ -207,40 +207,40 @@ def main():
     for org_repo in get_all(f"/orgs/{ORG}/repos", type="all"):
         if org_repo.get("archived"):
             continue
-        org_repo = get(f"/repos/{org_repo['full_name']}")  # source 필드가 필요합니다.
+        org_repo = get(f"/repos/{org_repo['full_name']}")  # needed for the source field
         name = org_repo["name"]
         settings = {**defaults, **(overrides.get(name) or {})}
         since = parse_period(settings.get("active_within", "3 months"))
         min_commits = int(settings.get("min_commits", 3))
         print(f"{org_repo['full_name']} (N={settings.get('active_within')}, K={min_commits})")
         if settings.get("paused"):
-            print("  paused: 건너뜁니다.")
+            print("  paused: skipping.")
             continue
 
         cands = candidates(fork_network(org_repo), since)
         previous = state.get(name)
         kept = [r for r, _ in cands if previous and r["id"] == previous["id"]]
         if kept:
-            champion = kept[0]  # 3. 자격을 유지하는 동안에는 교체하지 않습니다.
+            champion = kept[0]  # 3. Not replaced while it stays a candidate.
             elected_at = previous["elected_at"]
         elif cands:
-            # 2. 별이 가장 많은 저장소, 같으면 마지막 커밋이 더 최근인 저장소.
+            # 2. Most stars; on a tie, the more recent last commit.
             champion = max(cands, key=lambda c: (c[0]["stargazers_count"], c[1]))[0]
             elected_at = NOW.isoformat(timespec="seconds")
         else:
-            print("  후보가 없어 그대로 둡니다.")
+            print("  No candidates; leaving it as is.")
             continue
 
         if not previous or previous["id"] != champion["id"]:
-            print(f"  챔피언 선출: {champion['full_name']}")
+            print(f"  Elected champion: {champion['full_name']}")
         state[name] = {"id": champion["id"], "champion": champion["full_name"], "elected_at": elected_at}
 
         if champion["id"] != org_repo["id"]:
             sync_branch(org_repo, champion)
-            # 자기 자신이 챔피언이면 원래 설명을 지우지 않습니다. champions.json에는 남습니다.
+            # When it is its own champion, keep its description; champions.json still records it.
             update_description(org_repo, champion, elected_at)
-        # 5. 메인테이너는 org 저장소 자신이 챔피언일 때만 뽑습니다.
-        # 외부 챔피언의 커미터에게는 초대하지 않고, 기존 Maintain은 Write로 내려갑니다.
+        # 5. Maintainers are chosen only while the org repository itself is the champion.
+        # Committers of an external champion aren't invited, and existing Maintain drops to Write.
         people = maintainers(champion, since, min_commits) if champion["id"] == org_repo["id"] else set()
         apply_maintainers(org_repo, people)
 

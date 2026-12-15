@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""README.md의 9. 저장소 추가를 처리합니다. 이슈 본문에서 저장소를 찾아 조직에 포크합니다.
+"""Handle 9. Adding a repository in README.md: find the repository in the issue body and fork it into the org.
 
-환경 변수:
-  CHAOTIC_TOKEN  조직에 저장소를 만들 수 있는 토큰
-  ISSUE_BODY     이슈 양식으로 만든 이슈 본문
-  GITHUB_OUTPUT  결과(result, message)를 적을 파일
+Environment variables:
+  CHAOTIC_TOKEN  token that can create repositories in the org
+  ISSUE_BODY     body of the issue opened from the issue form
+  GITHUB_OUTPUT  file to write the result (result, message) to
 """
 
 import os
@@ -42,36 +42,36 @@ def root_of(repo):
 def main():
     name = requested_repo(os.environ.get("ISSUE_BODY") or "")
     if not name:
-        return output("rejected", "저장소 주소를 찾지 못했습니다. `https://github.com/owner/name` 형식으로 새 이슈를 열어 주세요.")
+        return output("rejected", "No repository found. Please open a new issue in the form `https://github.com/owner/name`.")
     repo = get(f"/repos/{name}")
     if not repo:
-        return output("rejected", f"`{name}` 저장소를 찾지 못했습니다. 공개 저장소만 받습니다.")
+        return output("rejected", f"Repository `{name}` was not found. Only public repositories are accepted.")
     if repo["owner"]["login"].lower() == ORG:
-        return output("rejected", f"{repo['html_url']} 는 이미 조직 저장소입니다.")
+        return output("rejected", f"{repo['html_url']} is already an org repository.")
     if repo.get("private"):
-        return output("rejected", "공개 저장소만 받습니다.")
+        return output("rejected", "Only public repositories are accepted.")
 
     root = root_of(repo)
     for org_repo in get_all(f"/orgs/{ORG}/repos", type="all"):
         if org_repo["name"].lower() == repo["name"].lower():
-            return output("rejected", f"조직에 이름이 같은 저장소 {org_repo['html_url']} 가 이미 있습니다.")
+            return output("rejected", f"The org already has a repository with the same name: {org_repo['html_url']}")
         if root_of(get(f"/repos/{org_repo['full_name']}")) == root:
-            return output("rejected", f"같은 포크 네트워크의 {org_repo['html_url']} 가 이미 조직에 있습니다.")
+            return output("rejected", f"The org already has a repository from the same fork network: {org_repo['html_url']}")
 
     try:
         fork, _ = api("POST", f"/repos/{name}/forks",
                       {"organization": ORG, "default_branch_only": True})
     except urllib.error.HTTPError as e:
         print(e.read().decode())
-        return output("failed", f"포크하지 못했습니다 (HTTP {e.code}). 다시 열지 말고 그대로 두면 관리자가 확인합니다.")
+        return output("failed", f"Could not fork (HTTP {e.code}). Please leave this issue open; an admin will look into it.")
     if not fork or fork["owner"]["login"].lower() != ORG:
-        return output("failed", "포크 결과를 확인하지 못했습니다. 관리자가 확인합니다.")
-    for _ in range(30):  # 포크는 비동기라 잠시 기다립니다.
+        return output("failed", "Could not confirm the fork. An admin will look into it.")
+    for _ in range(30):  # Forking is asynchronous, so wait a little.
         if get(f"/repos/{fork['full_name']}"):
             break
         time.sleep(10)
-    output("forked", f"{fork['html_url']} 를 만들었습니다. 곧 챔피언 선출이 돌아가 기본 브랜치가 챔피언을 따라갑니다. "
-                     "사람이 검토하지 않으니 본인 책임하에 쓰세요.")
+    output("forked", f"Created {fork['html_url']}. A champion election runs shortly, and the default branch will follow the champion. "
+                     "No person reviews this, so use it at your own risk.")
 
 
 if __name__ == "__main__":

@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: 바꾸지 않고 할 일만 출력
+        description: Print what would be done without changing anything
         type: boolean
         default: true
 
@@ -32,7 +32,7 @@ jobs:
           elif [ -n "$CHAOTIC_TOKEN" ]; then
             echo "ok=1" >> "$GITHUB_OUTPUT"
           else
-            echo "::warning::CHAOTIC_APP_ID나 CHAOTIC_TOKEN 시크릿이 없어 건너뜁니다. README의 8. 자동화를 보세요."
+            echo "::warning::Skipping: neither the CHAOTIC_APP_ID nor the CHAOTIC_TOKEN secret is set. See 8. Automation in the README."
           fi
       - name: Create GitHub App token
         id: app
@@ -42,10 +42,10 @@ jobs:
           app-id: ${{ secrets.CHAOTIC_APP_ID }}
           private-key: ${{ secrets.CHAOTIC_APP_PRIVATE_KEY }}
           owner: chaotic-ground
-          # chaotic.py에 필요한 만큼만 요청합니다.
-          permission-administration: write  # 협업자 권한, 저장소 설명
-          permission-contents: write        # 기본 브랜치를 챔피언에 맞춤
-          permission-workflows: write       # 챔피언 이력에 워크플로 파일이 있을 때
+          # Request only what chaotic.py needs.
+          permission-administration: write  # collaborator roles, repository description
+          permission-contents: write        # sync the default branch to the champion
+          permission-workflows: write       # when the champion's history has workflow files
       - if: steps.token.outputs.ok
         run: pip install pyyaml
       - if: steps.token.outputs.ok
