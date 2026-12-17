@@ -33,6 +33,7 @@ jobs:
         env:
           CHAOTIC_TOKEN: ${{ steps.app.outputs.token }}
           ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
       - name: Report
         if: always()
         env:

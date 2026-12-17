@@ -6,6 +6,7 @@ The copy is a new repository, not a fork, so the org repository is the original 
 Environment variables:
   CHAOTIC_TOKEN  token that can create repositories in the org
   ISSUE_BODY     body of the issue opened from the issue form
+  ISSUE_AUTHOR   login of the user who opened the issue
   GITHUB_OUTPUT  file to write the result (result, message) to
 """
 
@@ -15,8 +16,9 @@ import re
 import subprocess
 import tempfile
 import urllib.error
+import urllib.request
 
-from chaotic import ORG, TOKEN, api, get, get_all
+from chaotic import API, ORG, TOKEN, api, get, get_all
 
 REPO_RE = re.compile(r"(?:https?://github\.com/)?([A-Za-z0-9-]+)/([A-Za-z0-9._-]+?)(?:\.git)?/?$")
 
@@ -39,6 +41,22 @@ def requested_repo(body):
     return None
 
 
+def is_owner(login, owner):
+    if not login:
+        return False
+    if owner["type"] == "User":
+        return login.lower() == owner["login"].lower()
+    # Admin rights in another org can't be read with our token; public membership is the closest check.
+    # api() hides 404, but here 204 means a member and 404 means not one.
+    req = urllib.request.Request(f"{API}/orgs/{owner['login']}/public_members/{login}",
+                                 headers={"Authorization": f"Bearer {TOKEN}"})
+    try:
+        with urllib.request.urlopen(req) as res:
+            return res.status == 204
+    except urllib.error.HTTPError:
+        return False
+
+
 def main():
     name = requested_repo(os.environ.get("ISSUE_BODY") or "")
     if not name:
@@ -50,6 +68,10 @@ def main():
         return output("rejected", f"{repo['html_url']} is already an org repository.")
     if repo.get("private"):
         return output("rejected", "Only public repositories are accepted.")
+    author = os.environ.get("ISSUE_AUTHOR") or ""
+    if not is_owner(author, repo["owner"]):
+        return output("rejected", f"Only the owner of `{name}` can request it: the user who owns it, "
+                                  "or a public member of the organization that owns it.")
 
     for org_repo in get_all(f"/orgs/{ORG}/repos", type="all"):
         if org_repo["name"].lower() == repo["name"].lower():
