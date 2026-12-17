@@ -7,11 +7,11 @@ on:
 concurrency: request
 
 permissions:
-  actions: write  # run the chaotic workflow after forking
+  actions: write  # run the chaotic workflow after copying
   issues: write   # comment with the result, close the issue
 
 jobs:
-  fork:
+  copy:
     if: contains(github.event.issue.labels.*.name, 'request')
     runs-on: ubuntu-latest
     steps:
@@ -24,8 +24,9 @@ jobs:
           private-key: ${{ secrets.CHAOTIC_APP_PRIVATE_KEY }}
           owner: chaotic-ground
           # Request only what request.py needs.
-          permission-administration: write  # create forks in the org
-          permission-contents: read
+          permission-administration: write  # create the repository in the org
+          permission-contents: write        # push the copied history
+          permission-workflows: write       # the history may contain workflow files
       - run: pip install pyyaml
       - id: request
         run: python3 request.py
@@ -45,7 +46,7 @@ jobs:
             MESSAGE="Could not process this request. Log: $RUN_URL"
           fi
           gh issue comment "$ISSUE" -R "$GITHUB_REPOSITORY" --body "$MESSAGE"
-          if [ "$RESULT" = forked ]; then
+          if [ "$RESULT" = copied ]; then
             gh issue close "$ISSUE" -R "$GITHUB_REPOSITORY" --reason completed
             gh workflow run chaotic.yml -R "$GITHUB_REPOSITORY" -f dry_run=false
           elif [ "$RESULT" = rejected ]; then

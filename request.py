@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Handle 9. Adding a repository in README.md: find the repository in the issue body and fork it into the org.
+"""Handle 9. Adding a repository in README.md: find the repository in the issue body and copy it into the org.
+
+The copy is a new repository, not a fork, so the org repository is the original of its own network.
 
 Environment variables:
   CHAOTIC_TOKEN  token that can create repositories in the org
@@ -7,12 +9,14 @@ Environment variables:
   GITHUB_OUTPUT  file to write the result (result, message) to
 """
 
+import base64
 import os
 import re
-import time
+import subprocess
+import tempfile
 import urllib.error
 
-from chaotic import ORG, api, get, get_all
+from chaotic import ORG, TOKEN, api, get, get_all
 
 REPO_RE = re.compile(r"(?:https?://github\.com/)?([A-Za-z0-9-]+)/([A-Za-z0-9._-]+?)(?:\.git)?/?$")
 
@@ -35,10 +39,6 @@ def requested_repo(body):
     return None
 
 
-def root_of(repo):
-    return repo["source"]["full_name"] if repo.get("fork") else repo["full_name"]
-
-
 def main():
     name = requested_repo(os.environ.get("ISSUE_BODY") or "")
     if not name:
@@ -51,27 +51,38 @@ def main():
     if repo.get("private"):
         return output("rejected", "Only public repositories are accepted.")
 
-    root = root_of(repo)
     for org_repo in get_all(f"/orgs/{ORG}/repos", type="all"):
         if org_repo["name"].lower() == repo["name"].lower():
             return output("rejected", f"The org already has a repository with the same name: {org_repo['html_url']}")
-        if root_of(get(f"/repos/{org_repo['full_name']}")) == root:
-            return output("rejected", f"The org already has a repository from the same fork network: {org_repo['html_url']}")
 
     try:
-        fork, _ = api("POST", f"/repos/{name}/forks",
-                      {"organization": ORG, "default_branch_only": True})
+        created, _ = api("POST", f"/orgs/{ORG}/repos", {
+            "name": repo["name"],
+            "description": repo.get("description") or "",
+            "homepage": repo.get("homepage") or "",
+        })
     except urllib.error.HTTPError as e:
         print(e.read().decode())
-        return output("failed", f"Could not fork (HTTP {e.code}). Please leave this issue open; an admin will look into it.")
-    if not fork or fork["owner"]["login"].lower() != ORG:
-        return output("failed", "Could not confirm the fork. An admin will look into it.")
-    for _ in range(30):  # Forking is asynchronous, so wait a little.
-        if get(f"/repos/{fork['full_name']}"):
-            break
-        time.sleep(10)
-    output("forked", f"Created {fork['html_url']}. A champion election runs shortly, and the default branch will follow the champion. "
+        return output("failed", f"Could not create the repository (HTTP {e.code}). Please leave this issue open; an admin will look into it.")
+
+    try:
+        copy(repo, created)
+    except subprocess.CalledProcessError:
+        api("DELETE", f"/repos/{created['full_name']}")
+        return output("failed", "Could not copy the repository. Please leave this issue open; an admin will look into it.")
+    output("copied", f"Created {created['html_url']} from {repo['html_url']}. "
                      "No person reviews this, so use it at your own risk.")
+
+
+def copy(repo, created):
+    """Push the default branch and tags of repo into the empty created repository."""
+    auth = base64.b64encode(f"x-access-token:{TOKEN}".encode()).decode()
+    branch = repo["default_branch"]
+    with tempfile.TemporaryDirectory() as d:
+        git = ["git", "-C", d, "-c", f"http.https://github.com/.extraheader=AUTHORIZATION: basic {auth}"]
+        subprocess.run(["git", "clone", "--bare", "--single-branch", "--branch", branch, repo["clone_url"], d], check=True)
+        subprocess.run(git + ["push", created["clone_url"], f"refs/heads/{branch}:refs/heads/{branch}"], check=True)
+        subprocess.run(git + ["push", created["clone_url"], "--tags"], check=True)
 
 
 if __name__ == "__main__":

@@ -1,17 +1,17 @@
 name: Repository request
-description: Fork a repository from its fork network into the chaotic-ground organization.
+description: Copy a repository into the chaotic-ground organization as a new original repository.
 title: "Repository request"
 labels: [request]
 body:
   - type: markdown
     attributes:
       value: |
-        Opening this issue makes a workflow fork the repository into the organization right away and comment with the result. No person reviews it. See [9. Adding a repository](https://github.com/chaotic-ground/chaotic-ground-rules#9-adding-a-repository) in the README for the conditions.
+        Opening this issue makes a workflow copy the repository into the organization right away and comment with the result. No person reviews it. See [9. Adding a repository](https://github.com/chaotic-ground/chaotic-ground-rules#9-adding-a-repository) in the README for the conditions.
   - type: input
     id: repo
     attributes:
       label: Repository
-      description: URL or owner/name of a public repository. Within one fork network, the original and any fork are equally fine.
+      description: URL or owner/name of a public repository. Its default branch and tags are copied.
       placeholder: https://github.com/owner/name
     validations:
       required: true

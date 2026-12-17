@@ -59,10 +59,9 @@ This repository is also in the organization, so it is managed too, and rule 5 ap
 
 ## 9. Adding a repository
 
-Anyone can open a [repository request](../../issues/new?template=request.yml) issue naming one public repository. [`.github/workflows/request.yml`](.github/workflows/request.yml) then runs [`request.py`](request.py) to fork that repository into the organization and closes the issue. No person reviews it. In the following cases it does not fork, and closes the issue with a comment giving the reason:
+Anyone can open a [repository request](../../issues/new?template=request.yml) issue naming one public repository. [`.github/workflows/request.yml`](.github/workflows/request.yml) then runs [`request.py`](request.py) to copy that repository's default branch and tags into a new organization repository, and closes the issue. No person reviews it. The new repository is not a fork: it is the original of its own fork network, so it is its own champion until others fork it. In the following cases it does not copy, and closes the issue with a comment giving the reason:
 
 - The repository can't be found or is private.
-- A repository from the same fork network is already in the organization.
 - A repository with the same name is already in the organization.
 
-Right after forking, it runs the automation in rule 8 to elect a champion. Whether you submit the original or a fork, it is the same fork network, so the result is the same. Repository ownership transfers are not accepted.
+Right after copying, it runs the automation in rule 8. Repository ownership transfers are not accepted.
