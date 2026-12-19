@@ -134,7 +134,7 @@ def create_new(name, author):
                                 "Please leave this issue open; an admin will look into it.")
     output("created", f"Created the empty repository {created['html_url']} and invited @{author} with Write access. "
                       "Accept the invitation and push the first commits. The usual rules apply from then on: "
-                      "K commits within N make you a maintainer. No person reviews this, so use it at your own risk.")
+                      "K commits within N (3 commits in 3 months by default) make you a maintainer. No person reviews this, so use it at your own risk.")
 
 
 def copy(repo, created):
