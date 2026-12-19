@@ -24,10 +24,20 @@
     "elected_at": "2026-12-14T19:34:58+00:00",
     "id": 1381157482
   },
+  "lua-template": {
+    "champion": "chaotic-ground/lua-template",
+    "elected_at": "2026-12-19T14:59:57+00:00",
+    "id": 1503367897
+  },
   "mago-mediawiki-style": {
     "champion": "chaotic-ground/mago-mediawiki-style",
     "elected_at": "2026-12-14T19:34:58+00:00",
     "id": 1258398671
+  },
+  "mobun": {
+    "champion": "chaotic-ground/mobun",
+    "elected_at": "2026-12-19T14:59:57+00:00",
+    "id": 1503361695
   },
   "no-long-comments": {
     "champion": "chaotic-ground/no-long-comments",
