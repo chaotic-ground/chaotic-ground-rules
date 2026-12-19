@@ -29,6 +29,11 @@
     "elected_at": "2026-12-19T15:48:03+00:00",
     "id": 1503382156
   },
+  "hashicorp-plugin-ts": {
+    "champion": "chaotic-ground/hashicorp-plugin-ts",
+    "elected_at": "2026-12-19T22:54:54+00:00",
+    "id": 1503771157
+  },
   "kakaotalk-on-wine": {
     "champion": "chaotic-ground/kakaotalk-on-wine",
     "elected_at": "2026-12-14T19:34:58+00:00",
@@ -79,6 +84,11 @@
     "elected_at": "2026-12-19T21:30:49+00:00",
     "id": 1503698264
   },
+  "retrossil": {
+    "champion": "chaotic-ground/retrossil",
+    "elected_at": "2026-12-19T22:54:54+00:00",
+    "id": 1503714196
+  },
   "selene-action": {
     "champion": "chaotic-ground/selene-action",
     "elected_at": "2026-12-19T21:08:38+00:00",
@@ -98,6 +108,11 @@
     "champion": "chaotic-ground/teogeul",
     "elected_at": "2026-12-14T19:34:58+00:00",
     "id": 1121706925
+  },
+  "tofux": {
+    "champion": "chaotic-ground/tofux",
+    "elected_at": "2026-12-19T22:54:54+00:00",
+    "id": 1503741150
   },
   "wikven": {
     "champion": "chaotic-ground/wikven",
