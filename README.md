@@ -59,10 +59,15 @@ This repository is also in the organization, so it is managed too, and rule 5 ap
 
 ## 9. Adding a repository
 
-The owner of a public repository can open a [repository request](../../issues/new?template=request.yml) issue naming it: the user who owns it, or a public member of the organization that owns it. [`.github/workflows/request.yml`](.github/workflows/request.yml) then runs [`request.py`](request.py) to copy that repository's default branch and tags into a new organization repository, and closes the issue. No person reviews it. The new repository is not a fork: it is the original of its own fork network, so it is its own champion until others fork it. In the following cases it does not copy, and closes the issue with a comment giving the reason:
+Anyone can open a [repository request](../../issues/new?template=request.yml) issue. [`.github/workflows/request.yml`](.github/workflows/request.yml) then runs [`request.py`](request.py), which does one of the following and closes the issue. No person reviews it.
 
-- The repository can't be found or is private.
-- The person who opened the issue is not its owner as described above.
+- **Copy**: if the issue names an existing repository (`owner/name` or its URL), its default branch and tags are copied into a new organization repository. The new repository is not a fork: it is the original of its own fork network, so it is its own champion until others fork it. Only the owner of a public repository can request a copy: the user who owns it, or a public member of the organization that owns it.
+- **Create**: if the issue gives only a name, without an owner, an empty organization repository with that name is created, and the person who opened the issue is invited with the Write role so they can push the first commits. Anyone can request one. From then on rule 5 applies as usual, so the requester becomes a maintainer after K commits within N.
+
+In the following cases it does nothing, and closes the issue with a comment giving the reason:
+
+- The repository to copy can't be found or is private.
+- The person who opened the issue is not the owner of the repository to copy, as described above.
 - A repository with the same name is already in the organization.
 
-Right after copying, it runs the automation in rule 8. Repository ownership transfers are not accepted.
+Right after copying or creating, it runs the automation in rule 8. Repository ownership transfers are not accepted.
