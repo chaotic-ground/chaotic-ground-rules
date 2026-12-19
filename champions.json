@@ -69,6 +69,16 @@
     "elected_at": "2026-12-14T19:34:58+00:00",
     "id": 1169777794
   },
+  "repository-only": {
+    "champion": "chaotic-ground/repository-only",
+    "elected_at": "2026-12-19T21:08:38+00:00",
+    "id": 1503698264
+  },
+  "selene-action": {
+    "champion": "chaotic-ground/selene-action",
+    "elected_at": "2026-12-19T21:08:38+00:00",
+    "id": 1503417321
+  },
   "setup-mago": {
     "champion": "chaotic-ground/setup-mago",
     "elected_at": "2026-12-14T19:34:58+00:00",
