@@ -7,7 +7,7 @@ on:
 concurrency: request
 
 permissions:
-  actions: write  # run the chaotic workflow after copying
+  actions: write  # run the chaotic workflow after copying or creating
   issues: write   # comment with the result, close the issue
 
 jobs:
@@ -24,7 +24,7 @@ jobs:
           private-key: ${{ secrets.CHAOTIC_APP_PRIVATE_KEY }}
           owner: chaotic-ground
           # Request only what request.py needs.
-          permission-administration: write  # create the repository in the org
+          permission-administration: write  # create the repository in the org, invite the requester
           permission-contents: write        # push the copied history
           permission-workflows: write       # the history may contain workflow files
       - run: pip install pyyaml
@@ -47,7 +47,7 @@ jobs:
             MESSAGE="Could not process this request. Log: $RUN_URL"
           fi
           gh issue comment "$ISSUE" -R "$GITHUB_REPOSITORY" --body "$MESSAGE"
-          if [ "$RESULT" = copied ]; then
+          if [ "$RESULT" = copied ] || [ "$RESULT" = created ]; then
             gh issue close "$ISSUE" -R "$GITHUB_REPOSITORY" --reason completed
             gh workflow run chaotic.yml -R "$GITHUB_REPOSITORY" -f dry_run=false
           elif [ "$RESULT" = rejected ]; then

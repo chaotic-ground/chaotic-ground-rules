@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Handle 9. Adding a repository in README.md: find the repository in the issue body and copy it into the org.
+"""Handle 9. Adding a repository in README.md.
 
-The copy is a new repository, not a fork, so the org repository is the original of its own network.
+If the issue names an existing repository (owner/name or a URL), copy it into the org. The copy is a new
+repository, not a fork, so the org repository is the original of its own network.
+If the issue names only a repository name, create an empty org repository with that name and give the
+person who opened the issue Write access to it.
 
 Environment variables:
   CHAOTIC_TOKEN  token that can create repositories in the org
@@ -21,6 +24,7 @@ import urllib.request
 from chaotic import API, ORG, TOKEN, api, get, get_all
 
 REPO_RE = re.compile(r"(?:https?://github\.com/)?([A-Za-z0-9-]+)/([A-Za-z0-9._-]+?)(?:\.git)?/?$")
+NAME_RE = re.compile(r"[A-Za-z0-9._-]{1,100}")
 
 
 def output(result, message):
@@ -31,13 +35,23 @@ def output(result, message):
 
 
 def requested_repo(body):
+    """Return ("copy", "owner/name"), ("new", "name") or (None, None)."""
     for line in body.splitlines():
         line = line.strip()
         if not line or line.startswith("#"):
             continue
         m = REPO_RE.fullmatch(line)
         if m:
-            return f"{m.group(1)}/{m.group(2)}"
+            return "copy", f"{m.group(1)}/{m.group(2)}"
+        if NAME_RE.fullmatch(line) and line not in (".", ".."):
+            return "new", line
+    return None, None
+
+
+def same_name_in_org(name):
+    for org_repo in get_all(f"/orgs/{ORG}/repos", type="all"):
+        if org_repo["name"].lower() == name.lower():
+            return org_repo
     return None
 
 
@@ -58,9 +72,12 @@ def is_owner(login, owner):
 
 
 def main():
-    name = requested_repo(os.environ.get("ISSUE_BODY") or "")
+    kind, name = requested_repo(os.environ.get("ISSUE_BODY") or "")
+    if kind == "new":
+        return create_new(name, os.environ.get("ISSUE_AUTHOR") or "")
     if not name:
-        return output("rejected", "No repository found. Please open a new issue in the form `https://github.com/owner/name`.")
+        return output("rejected", "No repository found. Please open a new issue with `https://github.com/owner/name` "
+                                  "to copy a repository, or just a name to create a new one.")
     repo = get(f"/repos/{name}")
     if not repo:
         return output("rejected", f"Repository `{name}` was not found. Only public repositories are accepted.")
@@ -73,9 +90,9 @@ def main():
         return output("rejected", f"Only the owner of `{name}` can request it: the user who owns it, "
                                   "or a public member of the organization that owns it.")
 
-    for org_repo in get_all(f"/orgs/{ORG}/repos", type="all"):
-        if org_repo["name"].lower() == repo["name"].lower():
-            return output("rejected", f"The org already has a repository with the same name: {org_repo['html_url']}")
+    existing = same_name_in_org(repo["name"])
+    if existing:
+        return output("rejected", f"The org already has a repository with the same name: {existing['html_url']}")
 
     try:
         created, _ = api("POST", f"/orgs/{ORG}/repos", {
@@ -94,6 +111,30 @@ def main():
         return output("failed", "Could not copy the repository. Please leave this issue open; an admin will look into it.")
     output("copied", f"Created {created['html_url']} from {repo['html_url']}. "
                      "No person reviews this, so use it at your own risk.")
+
+
+def create_new(name, author):
+    """Create an empty org repository and give the requester Write so they can push the first commits."""
+    if not author:
+        return output("rejected", "Could not tell who opened this issue.")
+    existing = same_name_in_org(name)
+    if existing:
+        return output("rejected", f"The org already has a repository with the same name: {existing['html_url']}")
+    try:
+        created, _ = api("POST", f"/orgs/{ORG}/repos", {"name": name})
+    except urllib.error.HTTPError as e:
+        print(e.read().decode())
+        return output("failed", f"Could not create the repository (HTTP {e.code}). Please leave this issue open; an admin will look into it.")
+    try:
+        api("PUT", f"/repos/{created['full_name']}/collaborators/{author}", {"permission": "push"})
+    except urllib.error.HTTPError as e:
+        print(e.read().decode())
+        api("DELETE", f"/repos/{created['full_name']}")
+        return output("failed", f"Could not give @{author} access to the new repository (HTTP {e.code}). "
+                                "Please leave this issue open; an admin will look into it.")
+    output("created", f"Created the empty repository {created['html_url']} and invited @{author} with Write access. "
+                      "Accept the invitation and push the first commits. The usual rules apply from then on: "
+                      "K commits within N make you a maintainer. No person reviews this, so use it at your own risk.")
 
 
 def copy(repo, created):
