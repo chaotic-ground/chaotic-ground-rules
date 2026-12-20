@@ -44,6 +44,11 @@
     "elected_at": "2026-12-14T19:34:58+00:00",
     "id": 1381157482
   },
+  "lua-string": {
+    "champion": "chaotic-ground/lua-string",
+    "elected_at": "2026-12-20T09:31:28+00:00",
+    "id": 1503817654
+  },
   "lua-template": {
     "champion": "chaotic-ground/lua-template",
     "elected_at": "2026-12-19T14:59:57+00:00",
