@@ -24,6 +24,11 @@
     "elected_at": "2026-12-14T19:34:58+00:00",
     "id": 1402511650
   },
+  "geulbus": {
+    "champion": "chaotic-ground/geulbus",
+    "elected_at": "2026-12-20T00:08:54+00:00",
+    "id": 1254153392
+  },
   "github-lua-template": {
     "champion": "chaotic-ground/github-lua-template",
     "elected_at": "2026-12-19T15:48:03+00:00",
@@ -108,6 +113,11 @@
     "champion": "chaotic-ground/teogeul",
     "elected_at": "2026-12-14T19:34:58+00:00",
     "id": 1121706925
+  },
+  "terraform-github-chaotic-repository": {
+    "champion": "chaotic-ground/terraform-github-chaotic-repository",
+    "elected_at": "2026-12-20T00:08:54+00:00",
+    "id": 1503782969
   },
   "terraform-provider-sdk-ts": {
     "champion": "chaotic-ground/terraform-provider-sdk-ts",
