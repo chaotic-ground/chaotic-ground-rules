@@ -6,6 +6,8 @@ defaults:
   active_within: 3 months
   # Minimum commits to become a maintainer, K
   min_commits: 3
+  # Minimum stars for a repository other than the org repository to be a candidate, S
+  min_stars: 10
 
 # Override the defaults, keyed by repository name (chaotic-ground/<name>).
 # Example:

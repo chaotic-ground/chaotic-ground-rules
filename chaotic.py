@@ -106,11 +106,14 @@ def last_commit_time(r):
     return parse_time(commits[0]["commit"]["committer"]["date"])
 
 
-def candidates(network, since):
-    """1. Candidates: not archived, with a commit on the default branch within N."""
+def candidates(network, since, org_repo, min_stars):
+    """1. Candidates: not archived, with a commit on the default branch within N,
+    and at least S stars unless it is the org repository itself."""
     result = []
     for r in network:
         if r.get("archived"):
+            continue
+        if r["id"] != org_repo["id"] and r.get("stargazers_count", 0) < min_stars:
             continue
         # If the last push is older than N, so are the commits: skip the API call.
         if r.get("pushed_at") and parse_time(r["pushed_at"]) < since:
@@ -212,12 +215,13 @@ def main():
         settings = {**defaults, **(overrides.get(name) or {})}
         since = parse_period(settings.get("active_within", "3 months"))
         min_commits = int(settings.get("min_commits", 3))
-        print(f"{org_repo['full_name']} (N={settings.get('active_within')}, K={min_commits})")
+        min_stars = int(settings.get("min_stars", 10))
+        print(f"{org_repo['full_name']} (N={settings.get('active_within')}, K={min_commits}, S={min_stars})")
         if settings.get("paused"):
             print("  paused: skipping.")
             continue
 
-        cands = candidates(fork_network(org_repo), since)
+        cands = candidates(fork_network(org_repo), since, org_repo, min_stars)
         previous = state.get(name)
         kept = [r for r, _ in cands if previous and r["id"] == previous["id"]]
         if kept:

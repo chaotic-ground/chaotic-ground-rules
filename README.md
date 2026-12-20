@@ -11,6 +11,7 @@ Every repository in the chaotic-ground organization is managed. Per-repository s
 - **Org repository**: a repository in the chaotic-ground organization. Each org repository is one project, and the champion is picked from the fork network it belongs to.
 - **N**: the activity window. Defaults to 3 months.
 - **K**: the minimum number of commits needed to become a maintainer. Defaults to 3.
+- **S**: the minimum number of stars a repository other than the org repository needs to be a candidate. Defaults to 10.
 
 ## 1. Candidates
 
@@ -18,6 +19,7 @@ A repository in the fork network is a candidate if all of the following hold:
 
 - It is not archived.
 - Its default branch has a commit within the last N.
+- It has at least S stars. The org repository itself is exempt, so it can stay a candidate however few stars it has.
 
 A repository can be a candidate even if its license differs from the original's.
 
@@ -27,7 +29,7 @@ The candidate with the most stars is the champion. On a tie, the one whose defau
 
 ## 3. Replacement
 
-When the current champion stops being a candidate, that is, when it is archived or its default branch has had no commits for N, a new champion is elected under rule 2. As long as it stays a candidate it is not replaced, even if the star ranking changes. If there are no candidates at all, the champion, the default branch and maintainer permissions are all left as they are, and a new election runs once a candidate appears.
+When the current champion stops being a candidate, that is, when it is archived, its default branch has had no commits for N, or it has fallen below S stars, a new champion is elected under rule 2. As long as it stays a candidate it is not replaced, even if the star ranking changes. If there are no candidates at all, the champion, the default branch and maintainer permissions are all left as they are, and a new election runs once a candidate appears.
 
 ## 4. Org repository
 
