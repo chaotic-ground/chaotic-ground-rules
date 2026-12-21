@@ -154,7 +154,7 @@ def create_new(name, author):
 
 
 def personalize(created):
-    """Replace the template's name with the new one, drop is_template and the template's README."""
+    """Replace the template's name with the new one; drop is_template, its ruleset import and its README."""
     name = created["name"]
     for _ in range(30):
         if get(f"/repos/{created['full_name']}/commits", per_page=1):
@@ -181,6 +181,9 @@ def personalize(created):
             if new != text:
                 with open(path, "w", encoding="utf-8") as f:
                     f.write(new)
+        ruleset_import = os.path.join(d, ".tf", "ruleset-import.tf")
+        if os.path.exists(ruleset_import):
+            os.remove(ruleset_import)
         with open(os.path.join(d, "README.md"), "w", encoding="utf-8") as f:
             f.write(f"# {name}\n\nUse at your own risk.\n")
         subprocess.run(git + ["commit", "-qam", f"chore: set up {name} from {TEMPLATE}"], check=True)
