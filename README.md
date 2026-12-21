@@ -64,7 +64,7 @@ This repository is also in the organization, so it is managed too, and rule 5 ap
 Anyone can open a [repository request](../../issues/new?template=request.yml) issue. [`.github/workflows/request.yml`](.github/workflows/request.yml) then runs [`request.py`](request.py), which does one of the following and closes the issue. No person reviews it.
 
 - **Copy**: if the issue names an existing repository (`owner/name` or its URL), its default branch and tags are copied into a new organization repository. The new repository is not a fork: it is the original of its own fork network, so it is its own champion until others fork it. Only the owner of a public repository can request a copy: the user who owns it, or a public member of the organization that owns it.
-- **Create**: if the issue gives only a name, without an owner, an empty organization repository with that name is created, and the person who opened the issue is invited with the Write role so they can push the first commits. Anyone can request one. From then on rule 5 applies as usual, so the requester becomes a maintainer after K commits within N.
+- **Create**: if the issue gives only a name, without an owner, an organization repository with that name is created from [github-template](https://github.com/chaotic-ground/github-template), which holds the shared CI set, and the person who opened the issue is invited with the Write role. The template's name is replaced with the new one; the rest of its setup is listed in its README. Anyone can request one. From then on rule 5 applies as usual, so the requester becomes a maintainer after K commits within N.
 
 In the following cases it does nothing, and closes the issue with a comment giving the reason:
 

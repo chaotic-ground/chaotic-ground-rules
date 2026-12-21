@@ -1,19 +1,19 @@
 name: Repository request
-description: Copy a repository into the chaotic-ground organization, or create a new empty one.
+description: Copy a repository into the chaotic-ground organization, or create a new one from github-template.
 title: "Repository request"
 labels: [request]
 body:
   - type: markdown
     attributes:
       value: |
-        Opening this issue makes a workflow copy the repository into the organization, or create a new empty repository, right away and comment with the result. No person reviews it. See [9. Adding a repository](https://github.com/chaotic-ground/chaotic-ground-rules#9-adding-a-repository) in the README for the conditions.
+        Opening this issue makes a workflow copy the repository into the organization, or create a new repository from github-template, right away and comment with the result. No person reviews it. See [9. Adding a repository](https://github.com/chaotic-ground/chaotic-ground-rules#9-adding-a-repository) in the README for the conditions.
   - type: input
     id: repo
     attributes:
       label: Repository
       description: |
         To copy: the URL or owner/name of a public repository you own (yours, or an organization you are a public member of). Its default branch and tags are copied.
-        To create: just a name, without an owner. An empty repository with that name is created and you get Write access to it.
+        To create: just a name, without an owner. A repository with that name is created from github-template and you get Write access to it.
       placeholder: https://github.com/owner/name or name
     validations:
       required: true
