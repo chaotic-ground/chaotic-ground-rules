@@ -29,6 +29,11 @@
     "elected_at": "2026-12-21T14:05:00+00:00",
     "id": 1505727631
   },
+  "amber-json-path": {
+    "champion": "chaotic-ground/amber-json-path",
+    "elected_at": "2026-12-21T14:28:26+00:00",
+    "id": 1505729484
+  },
   "ambeson": {
     "champion": "chaotic-ground/ambeson",
     "elected_at": "2026-12-19T15:12:18+00:00",
@@ -48,6 +53,11 @@
     "champion": "chaotic-ground/geulbus",
     "elected_at": "2026-12-20T00:08:54+00:00",
     "id": 1254153392
+  },
+  "github-amber-template": {
+    "champion": "chaotic-ground/github-amber-template",
+    "elected_at": "2026-12-21T14:28:26+00:00",
+    "id": 1505757367
   },
   "github-lua-template": {
     "champion": "chaotic-ground/github-lua-template",
