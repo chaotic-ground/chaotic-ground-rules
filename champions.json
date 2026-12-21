@@ -9,6 +9,11 @@
     "elected_at": "2026-12-14T19:34:58+00:00",
     "id": 1273610955
   },
+  "amber-docs-action": {
+    "champion": "chaotic-ground/amber-docs-action",
+    "elected_at": "2026-12-21T14:45:54+00:00",
+    "id": 1505772201
+  },
   "amber-hcl": {
     "champion": "chaotic-ground/amber-hcl",
     "elected_at": "2026-12-21T13:55:28+00:00",
@@ -143,6 +148,11 @@
     "champion": "chaotic-ground/selene-action",
     "elected_at": "2026-12-19T21:08:38+00:00",
     "id": 1503417321
+  },
+  "setup-jura": {
+    "champion": "chaotic-ground/setup-jura",
+    "elected_at": "2026-12-21T14:45:54+00:00",
+    "id": 1505779300
   },
   "setup-mago": {
     "champion": "chaotic-ground/setup-mago",
