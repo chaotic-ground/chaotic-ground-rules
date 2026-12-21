@@ -10,7 +10,7 @@ Environment variables:
   CHAOTIC_TOKEN  token that can create repositories in the org
   ISSUE_BODY     body of the issue opened from the issue form
   ISSUE_AUTHOR   login of the user who opened the issue
-  GITHUB_OUTPUT  file to write the result (result, message) to
+  GITHUB_OUTPUT  file to write the result (result, message, title) to
 """
 
 import base64
@@ -75,6 +75,10 @@ def is_owner(login, owner):
 
 def main():
     kind, name = requested_repo(os.environ.get("ISSUE_BODY") or "")
+    if name:
+        # Every issue from the form has the same title, so name the repository in it.
+        with open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a") as f:
+            f.write(f"title=Repository request: {name}\n")
     if kind == "new":
         return create_new(name, os.environ.get("ISSUE_AUTHOR") or "")
     if not name:

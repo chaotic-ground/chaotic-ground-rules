@@ -41,8 +41,12 @@ jobs:
           ISSUE: ${{ github.event.issue.number }}
           RESULT: ${{ steps.request.outputs.result }}
           MESSAGE: ${{ steps.request.outputs.message }}
+          TITLE: ${{ steps.request.outputs.title }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
+          if [ -n "$TITLE" ]; then
+            gh issue edit "$ISSUE" -R "$GITHUB_REPOSITORY" --title "$TITLE"
+          fi
           if [ -z "$MESSAGE" ]; then
             MESSAGE="Could not process this request. Log: $RUN_URL"
           fi
