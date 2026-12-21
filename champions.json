@@ -9,6 +9,21 @@
     "elected_at": "2026-12-14T19:34:58+00:00",
     "id": 1273610955
   },
+  "amber-hcl": {
+    "champion": "chaotic-ground/amber-hcl",
+    "elected_at": "2026-12-21T13:55:28+00:00",
+    "id": 1505696711
+  },
+  "amber-hcl-read": {
+    "champion": "chaotic-ground/amber-hcl-read",
+    "elected_at": "2026-12-21T13:55:28+00:00",
+    "id": 1505692537
+  },
+  "amber-hcl-write": {
+    "champion": "chaotic-ground/amber-hcl-write",
+    "elected_at": "2026-12-21T13:55:28+00:00",
+    "id": 1505693041
+  },
   "ambeson": {
     "champion": "chaotic-ground/ambeson",
     "elected_at": "2026-12-19T15:12:18+00:00",
@@ -33,6 +48,11 @@
     "champion": "chaotic-ground/github-lua-template",
     "elected_at": "2026-12-19T15:48:03+00:00",
     "id": 1503382156
+  },
+  "github-template": {
+    "champion": "chaotic-ground/github-template",
+    "elected_at": "2026-12-21T13:55:28+00:00",
+    "id": 1505716475
   },
   "hashicorp-plugin-ts": {
     "champion": "chaotic-ground/hashicorp-plugin-ts",
